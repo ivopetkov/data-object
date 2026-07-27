@@ -30,7 +30,7 @@ trait DataListFilterByActionTrait
     public $value = null;
 
     /**
-     * The operator used for the filter. Available values: equal, notEqual, regExp, notRegExp, startWith, notStartWith, endWith, notEndWith, inArray, notInArray.
+     * The operator used for the filter. Available values: equal, notEqual, regExp, notRegExp, startWith, notStartWith, endWith, notEndWith, inArray, notInArray, arrayContains, arrayContainsAny, arrayContainsAll.
      * 
      * @var string
      */

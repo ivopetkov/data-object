@@ -168,13 +168,13 @@ trait DataListTrait
      * 
      * @param string $property The property name.
      * @param mixed $value The value of the property.
-     * @param string $operator Available values: equal, notEqual, regExp, notRegExp, startWith, notStartWith, startWithAny, endWith, notEndWith, endWithAny, inArray, notInArray, textSearch.
+     * @param string $operator Available values: equal, notEqual, regExp, notRegExp, startWith, notStartWith, startWithAny, endWith, notEndWith, endWithAny, inArray, notInArray, textSearch, arrayContains, arrayContainsAny, arrayContainsAll.
      * @return self A reference to the list.
      * @throws \InvalidArgumentException
      */
     public function filterBy(string $property, $value, string $operator = 'equal'): self
     {
-        if (!in_array($operator, ['equal', 'notEqual', 'regExp', 'notRegExp', 'startWith', 'notStartWith', 'startWithAny', 'endWith', 'notEndWith', 'endWithAny', 'inArray', 'notInArray', 'textSearch'])) {
+        if (!in_array($operator, ['equal', 'notEqual', 'regExp', 'notRegExp', 'startWith', 'notStartWith', 'startWithAny', 'endWith', 'notEndWith', 'endWithAny', 'inArray', 'notInArray', 'textSearch', 'arrayContains', 'arrayContainsAny', 'arrayContainsAll'])) {
             throw new \InvalidArgumentException('Invalid operator specified (' . $operator . ')');
         }
         $this->internalDataListActions[] = ['filterBy', $property, $value, $operator];
@@ -359,7 +359,7 @@ trait DataListTrait
         $tempObject = new $class();
         foreach ($data as $index => $object) {
             $object = $this->internalDataListUpdateValueIfNeeded($data, $index);
-            $newObject = clone ($tempObject);
+            $newObject = clone($tempObject);
             foreach ($properties as $property) {
                 $newObject[$property] = isset($object->$property) ? $object->$property : null;
             }
@@ -806,6 +806,24 @@ trait DataListTrait
                                 } else {
                                     throw new \Exception('The target value for ' . $operator . ' must be of type string!');
                                 }
+                            } elseif ($operator === 'arrayContains') {
+                                if (is_string($targetValue) || $targetValue === null) {
+                                    $add = is_array($value) && in_array($targetValue, $value);
+                                } else {
+                                    throw new \Exception('The target value for ' . $operator . ' must be of type string or null!');
+                                }
+                            } elseif ($operator === 'arrayContainsAny') {
+                                if (is_array($targetValue)) {
+                                    $add = is_array($value) && sizeof(array_intersect($value, $targetValue)) > 0;
+                                } else {
+                                    throw new \Exception('The target value for ' . $operator . ' must be of type array!');
+                                }
+                            } elseif ($operator === 'arrayContainsAll') {
+                                if (is_array($targetValue)) {
+                                    $add = is_array($value) && sizeof(array_intersect($value, $targetValue)) === sizeof($targetValue);
+                                } else {
+                                    throw new \Exception('The target value for ' . $operator . ' must be of type array!');
+                                }
                             }
                         }
                         if ($add) {
@@ -885,7 +903,7 @@ trait DataListTrait
         } elseif (is_array($data)) {
             foreach ($data as $index => $item) {
                 if (is_object($item)) {
-                    $data[$index] = clone ($item);
+                    $data[$index] = clone($item);
                 }
             }
         }

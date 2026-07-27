@@ -590,6 +590,52 @@ class DataListTest extends PHPUnit\Framework\TestCase
         $list->filterBy('value', 'me te', 'textSearch');
         $this->assertTrue($list[0]->value === "Some TEXT");
         $this->assertTrue(count($list) === 1);
+
+        $data = [
+            ['value' => null, 'other' => 1],
+            ['value' => [null], 'other' => 2],
+            ['value' => ['v1'], 'other' => 3],
+            ['value' => ['v1', 'v2'], 'other' => 4],
+            ['value' => ['v1', 'v2', 'v3'], 'other' => 5],
+            ['value' => ['v1', 'v2', 'v3', null], 'other' => 6],
+            ['other' => 7],
+            function () {
+                return ['value' => 'aac'];
+            },
+            function () {
+                return ['value' => ['v2'], 'other' => 8];
+            }
+        ];
+        $list = new DataList($data);
+        $list->filterBy('value', 'v2', 'arrayContains');
+        $this->assertTrue($list[0]->other === 4);
+        $this->assertTrue($list[1]->other === 5);
+        $this->assertTrue($list[2]->other === 6);
+        $this->assertTrue($list[3]->other === 8);
+        $this->assertTrue(count($list) === 4);
+        $list = new DataList($data);
+        $list->filterBy('value', null, 'arrayContains');
+        $this->assertTrue($list[0]->other === 2);
+        $this->assertTrue($list[1]->other === 6);
+        $this->assertTrue(count($list) === 2);
+        $list = new DataList($data);
+        $list->filterBy('value', ['v2', 'v3'], 'arrayContainsAny');
+        $this->assertTrue($list[0]->other === 4);
+        $this->assertTrue($list[1]->other === 5);
+        $this->assertTrue($list[2]->other === 6);
+        $this->assertTrue($list[3]->other === 8);
+        $this->assertTrue(count($list) === 4);
+        $list = new DataList($data);
+        $list->filterBy('value', [null, 'v3'], 'arrayContainsAny');
+        $this->assertTrue($list[0]->other === 2);
+        $this->assertTrue($list[1]->other === 5);
+        $this->assertTrue($list[2]->other === 6);
+        $this->assertTrue(count($list) === 3);
+        $list = new DataList($data);
+        $list->filterBy('value', ['v2', 'v3'], 'arrayContainsAll');
+        $this->assertTrue($list[0]->other === 5);
+        $this->assertTrue($list[1]->other === 6);
+        $this->assertTrue(count($list) === 2);
     }
 
     /**
@@ -1236,7 +1282,7 @@ class DataListTest extends PHPUnit\Framework\TestCase
     public function testClone()
     {
         $testList = function ($list): void {
-            $clonedList = clone ($list);
+            $clonedList = clone($list);
             $this->assertEquals($list[0]->property1, 'value1');
             //$this->assertEquals($list[0]->property2, 'value2');
             $this->assertEquals($list[0]->property3, 'value3');
