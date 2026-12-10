@@ -208,10 +208,10 @@ trait DataObjectTrait
                     }
                 }
                 if (!$ok) {
-                    $ok = class_exists($type) && is_a($value, $type);
+                    $ok = class_exists($type) && is_a($value, $type, true);
                 }
                 if (!$ok) {
-                    $ok = interface_exists($type) && is_a($value, $type);
+                    $ok = interface_exists($type) && is_a($value, $type, true);
                 }
                 if (!$ok) {
                     $valueType = gettype($value);
